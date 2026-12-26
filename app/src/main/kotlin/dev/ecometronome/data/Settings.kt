@@ -32,4 +32,21 @@ data class Settings(
             Mode.METRONOME -> Performance(listOf(metronome))
             Mode.SONG -> Performance(song, selectedPart, loopPart)
         }
+
+    /** すぐ後ろに複製する。選択は元のパートに付いたままにする。 */
+    fun withPartDuplicated(index: Int): Settings = rearranged(song.indices.flatMap { if (it == index) listOf(it, it) else listOf(it) })
+
+    /** 並べ替える。選択は元のパートに付いて動く。 */
+    fun withPartMoved(from: Int, to: Int): Settings =
+        rearranged((song.indices - from).toMutableList().apply { add(to, from) })
+
+    /** 選択中のパートを消す。選択は、その位置に来たパート（なければ末尾）に移る。 */
+    fun withSelectedPartDeleted(): Settings {
+        val rest = song.filterIndexed { i, _ -> i != selectedPart }
+        return copy(song = rest, selectedPart = selectedPart.coerceAtMost(rest.lastIndex))
+    }
+
+    /** [order]は、新しい並びの各位置に置く、いまのパートの番号。 */
+    private fun rearranged(order: List<Int>): Settings =
+        copy(song = order.map { song[it] }, selectedPart = order.indexOf(selectedPart))
 }

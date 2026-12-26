@@ -58,14 +58,22 @@ fun AppScreen(
             val content = Modifier.weight(1f)
             if (isSong && isEditing) {
                 PartEditorScreen(
-                    parts = settings.song,
+                    part = settings.song[settings.selectedPart],
                     index = settings.selectedPart,
                     favoriteTempos = settings.favoriteTempos,
                     playingStep = playingStep,
-                    onChange = { parts, index ->
-                        onUpdate { it.copy(song = parts, selectedPart = index) }
+                    onPartChange = { part ->
+                        onUpdate { s -> s.copy(song = s.song.mapIndexed { i, old -> if (i == s.selectedPart) part else old }) }
                     },
                     onFavoritesChange = onFavoritesChange,
+                    onDelete = if (settings.song.size > 1) {
+                        {
+                            isEditing = false
+                            onUpdate { it.withSelectedPartDeleted() }
+                        }
+                    } else {
+                        null
+                    },
                     onBack = { isEditing = false },
                     modifier = content,
                 )
@@ -102,6 +110,8 @@ fun AppScreen(
                             onUpdate { it.copy(selectedPart = index) }
                             isEditing = true
                         },
+                        onDuplicate = { index -> onUpdate { it.withPartDuplicated(index) } },
+                        onMove = { from, to -> onUpdate { it.withPartMoved(from, to) } },
                         onAdd = {
                             onUpdate {
                                 it.copy(song = it.song + it.song.last(), selectedPart = it.song.size)

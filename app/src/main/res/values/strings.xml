@@ -22,8 +22,9 @@
     <string name="part_title">パート %1$s</string>
     <string name="edit">編集</string>
     <string name="back">戻る</string>
-    <string name="move_earlier">前へ</string>
-    <string name="move_later">後へ</string>
+    <string name="duplicate">複製</string>
+    <string name="reorder">並べ替え</string>
+    <string name="parts_hint">右にスワイプで複製、左端のつまみをドラッグで並べ替え</string>
     <string name="delete">削除</string>
     <string name="repeats">繰り返し</string>
 </resources>
