@@ -21,6 +21,7 @@ class SettingsSerializerTest {
             selectedPart = 1,
             loopPart = true,
             favoriteTempos = listOf(40, 80, 132, 300),
+            keepScreenOn = false,
         )
         val out = ByteArrayOutputStream()
         runBlocking { SettingsSerializer.writeTo(settings, out) }

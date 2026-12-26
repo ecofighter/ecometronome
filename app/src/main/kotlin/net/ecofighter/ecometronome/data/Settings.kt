@@ -18,6 +18,8 @@ data class Settings(
     /** trueなら[selectedPart]だけを、falseなら曲全体を繰り返す。 */
     val loopPart: Boolean = false,
     val favoriteTempos: List<Int> = listOf(60, 90, 120, 160),
+    /** 再生中にアプリが前面にある間、画面を消灯させない。 */
+    val keepScreenOn: Boolean = true,
 ) {
     init {
         require(song.size in 1..Part.MAX_COUNT)

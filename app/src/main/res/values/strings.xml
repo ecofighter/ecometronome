@@ -26,5 +26,6 @@
     <string name="reorder">並べ替え</string>
     <string name="parts_hint">右にスワイプで複製、左端のつまみをドラッグで並べ替え</string>
     <string name="delete">削除</string>
+    <string name="keep_screen_on">再生中は画面を点けたままにする</string>
     <string name="repeats">繰り返し</string>
 </resources>

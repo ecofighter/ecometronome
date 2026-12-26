@@ -1,16 +1,21 @@
 package net.ecofighter.ecometronome.ui
 
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,8 +28,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import net.ecofighter.ecometronome.R
 import net.ecofighter.ecometronome.audio.MetronomeState
@@ -41,6 +48,7 @@ fun AppScreen(
     onStop: () -> Unit,
     audibleStep: (nowNanos: Long) -> Int,
 ) {
+    KeepScreenOn(settings?.keepScreenOn == true && state.isPlaying)
     Surface(Modifier.fillMaxSize()) {
         // 読み込みは一瞬で終わる。初期値を見せてから切り替わるのを避けるため、それまでは何も出さない。
         if (settings == null) return@Surface
@@ -121,6 +129,7 @@ fun AppScreen(
                         modifier = content,
                     )
                 }
+                KeepScreenOnRow(settings.keepScreenOn) { value -> onUpdate { it.copy(keepScreenOn = value) } }
             }
             if (state.hasFailed) {
                 Text(
@@ -161,6 +170,33 @@ private fun ModeTabs(mode: Mode, onSelect: (Mode) -> Unit) {
                 },
             )
         }
+    }
+}
+
+/**
+ * [enabled]で、かつ画面が見えている間、消灯させない。
+ * Modifier.keepScreenOn()は、再生を止めても解除が端末に伝わらなかったので使わない。
+ */
+@Composable
+private fun KeepScreenOn(enabled: Boolean) {
+    val window = LocalActivity.current?.window ?: return
+    LaunchedEffect(window, enabled) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (enabled) window.addFlags(flag) else window.clearFlags(flag)
+    }
+}
+
+@Composable
+private fun KeepScreenOnRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = 24.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.keep_screen_on), Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null)
     }
 }
 

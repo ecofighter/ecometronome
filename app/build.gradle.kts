@@ -22,8 +22,8 @@ android {
         applicationId = "net.ecofighter.ecometronome"
         minSdk = 37
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // 実機(Galaxy S25)はarm64、x86_64はエミュレータ用。
