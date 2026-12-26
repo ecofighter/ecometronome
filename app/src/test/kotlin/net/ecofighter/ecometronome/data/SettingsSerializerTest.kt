@@ -16,8 +16,8 @@ class SettingsSerializerTest {
     fun everythingSurvivesRoundTrip() {
         val settings = Settings(
             mode = Mode.SONG,
-            metronome = Part(bpm = 77, denominator = 7).withNumerator(6),
-            song = listOf(Part(bpm = 200, repeats = 8), Part(listOf(Accent.MUTE), 16, 30)),
+            metronome = Part(bpm = 77).withBeats(6),
+            song = listOf(Part(bpm = 200, repeats = 8), Part(listOf(Accent.MUTE), bpm = 30, repeats = 30)),
             selectedPart = 1,
             loopPart = true,
             favoriteTempos = listOf(40, 80, 132, 300),
@@ -30,6 +30,10 @@ class SettingsSerializerTest {
 
     @Test
     fun missingFieldsUseDefaults() = assertEquals(Settings(), read("{}"))
+
+    @Test
+    fun unknownFieldsAreIgnored() =
+        assertEquals(Settings(metronome = Part(bpm = 77)), read("""{"metronome":{"denominator":8,"bpm":77}}"""))
 
     @Test
     fun brokenOrInvalidDataIsReportedAsCorruption() {

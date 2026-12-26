@@ -5,8 +5,8 @@ import org.junit.Test
 
 class ProgramTest {
     private val song = listOf(
-        Part(bpm = 60, repeats = 2).withNumerator(2),
-        Part(bpm = 120, denominator = 7).withNumerator(3),
+        Part(bpm = 60, repeats = 2).withBeats(2),
+        Part(bpm = 120).withBeats(3),
     )
 
     @Test
@@ -36,15 +36,15 @@ class ProgramTest {
 
     @Test
     fun largestAllowedSongFitsInProgram() {
-        val part = Part(repeats = Part.REPEATS_RANGE.last).withNumerator(Part.NUMERATOR_RANGE.last)
+        val part = Part(repeats = Part.REPEATS_RANGE.last).withBeats(Part.BEATS_RANGE.last)
         Program.compile(Performance(List(Part.MAX_COUNT) { part }))
     }
 
     @Test
-    fun changingNumeratorKeepsRemainingAccents() {
+    fun changingBeatsKeepsRemainingAccents() {
         val part = Part().withNextAccent(2)
         val (strong, normal) = Accent.STRONG to Accent.NORMAL
-        assertEquals(listOf(strong, normal, strong), part.withNumerator(3).accents)
-        assertEquals(listOf(strong, normal, strong, normal, normal), part.withNumerator(5).accents)
+        assertEquals(listOf(strong, normal, strong), part.withBeats(3).accents)
+        assertEquals(listOf(strong, normal, strong, normal, normal), part.withBeats(5).accents)
     }
 }

@@ -41,7 +41,7 @@ import kotlin.math.roundToInt
 
 private const val BEATS_PER_ROW = 8
 
-/** アクセント、テンポ、拍子の操作。通常のメトロノームと曲構成のパート編集で共通に使う。 */
+/** アクセント、テンポ、拍数の操作。通常のメトロノームと曲構成のパート編集で共通に使う。 */
 @Composable
 fun PartControls(
     part: Part,
@@ -65,11 +65,8 @@ fun PartControls(
             FavoriteTempos(favoriteTempos, part.bpm, { onPartChange(part.copy(bpm = it)) }, onFavoritesChange)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepperRow(stringResource(R.string.numerator), part.numerator, Part.NUMERATOR_RANGE) {
-                onPartChange(part.withNumerator(it))
-            }
-            StepperRow(stringResource(R.string.denominator), part.denominator, Part.DENOMINATOR_RANGE) {
-                onPartChange(part.copy(denominator = it))
+            StepperRow(stringResource(R.string.beats), part.beats, Part.BEATS_RANGE) {
+                onPartChange(part.withBeats(it))
             }
             extra()
         }
@@ -145,7 +142,7 @@ private fun TempoControls(part: Part, onChange: (bpm: Int) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text("${part.bpm}", style = MaterialTheme.typography.displayLarge)
         Text(
-            stringResource(R.string.tempo_reference, part.denominator),
+            "BPM",
             style = MaterialTheme.typography.bodyMedium,
         )
         Slider(

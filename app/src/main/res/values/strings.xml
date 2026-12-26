@@ -6,12 +6,11 @@
     <string name="start">スタート</string>
     <string name="stop">ストップ</string>
     <string name="accents_hint">拍をタップして 通常 → アクセント → 無音 を切り替え</string>
-    <string name="tempo_reference">BPM（%1$d分音符）</string>
     <string name="playback_failed">オーディオを開始できませんでした</string>
     <string name="mode_metronome">メトロノーム</string>
     <string name="mode_song">曲構成</string>
-    <string name="numerator">分子</string>
-    <string name="denominator">分母</string>
+    <string name="beats">拍数</string>
+    <string name="part_summary">%1$d拍・%2$d BPM</string>
     <string name="start_loop">%1$sをループ再生</string>
     <string name="loop_song">曲全体をループ</string>
     <string name="loop_part">パートをループ</string>

@@ -197,10 +197,11 @@ private fun PartRow(
                     modifier = handle.padding(12.dp),
                 )
                 Text(partLabel(index), style = MaterialTheme.typography.titleLarge)
-                Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                    Text("${part.numerator}/${part.denominator}", style = MaterialTheme.typography.titleMedium)
-                    Text("${part.bpm} BPM", style = MaterialTheme.typography.bodyMedium)
-                }
+                Text(
+                    stringResource(R.string.part_summary, part.beats, part.bpm),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+                )
                 Text(
                     if (playingRepeat != null) "${playingRepeat + 1} / ${part.repeats}" else "×${part.repeats}",
                     style = MaterialTheme.typography.titleLarge,

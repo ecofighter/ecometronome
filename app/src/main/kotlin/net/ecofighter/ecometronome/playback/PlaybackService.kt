@@ -122,8 +122,7 @@ class PlaybackService : Service() {
         val parts = performance.parts.slice(performance.partIndices)
         session.setMetadata(
             MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, parts.joinToString(" → ") { "${it.bpm}" } + " BPM")
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, parts.joinToString(" → ") { "${it.numerator}/${it.denominator}" })
+                .putString(MediaMetadata.METADATA_KEY_TITLE, parts.joinToString(" → ") { getString(R.string.part_summary, it.beats, it.bpm) })
                 .build(),
         )
     }
