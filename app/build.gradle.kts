@@ -1,18 +1,25 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
+// 署名鍵とパスワードはリポジトリの外に置く。ない環境では、リリース版は未署名になる。
+val signingProperties = File(System.getProperty("user.home"), ".android/ecometronome/signing.properties")
+    .takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
+
 android {
-    namespace = "dev.ecometronome"
+    namespace = "net.ecofighter.ecometronome"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = "28.0.13004108"
 
     defaultConfig {
-        applicationId = "dev.ecometronome"
+        applicationId = "net.ecofighter.ecometronome"
         minSdk = 37
         targetSdk = 37
         versionCode = 1
@@ -40,14 +47,27 @@ android {
         compose = true
     }
 
+    signingConfigs {
+        signingProperties?.let {
+            create("release") {
+                storeFile = file(it.getProperty("storeFile"))
+                storePassword = it.getProperty("storePassword")
+                keyAlias = it.getProperty("keyAlias")
+                keyPassword = it.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // テストの実行で、普段使っているリリース版と保存データを消さないように分ける。
             applicationIdSuffix = ".debug"
         }
         release {
-            // 配布先は自分の端末だけなので、デバッグ鍵で署名してそのままインストールできるようにする。
-            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

@@ -1,0 +1,50 @@
+package net.ecofighter.ecometronome.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class ProgramTest {
+    private val song = listOf(
+        Part(bpm = 60, repeats = 2).withNumerator(2),
+        Part(bpm = 120, denominator = 7).withNumerator(3),
+    )
+
+    @Test
+    fun partsPlayInOrderWithTheirOwnMeterAndTempo() {
+        val steps = Program.compile(Performance(song)).steps
+        assertEquals(listOf(1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5), steps.map { it.seconds })
+        assertEquals(listOf(0, 0, 0, 0, 1, 1, 1), steps.map { it.partIndex })
+        assertEquals(listOf(0, 0, 1, 1, 0, 0, 0), steps.map { it.repeatIndex })
+        assertEquals(listOf(0, 1, 0, 1, 0, 1, 2), steps.map { it.beatIndex })
+    }
+
+    @Test
+    fun positionsStrictlyIncrease() {
+        val positions = Program.compile(Performance(song)).steps.map { it.position }
+        assertEquals(positions.distinct().sorted(), positions)
+    }
+
+    @Test
+    fun loopingPartPlaysOnlyThatPartAtItsOriginalPosition() {
+        val whole = Program.compile(Performance(song, startPart = 1))
+        val loop = Program.compile(Performance(song, startPart = 1, loopPart = true))
+        assertEquals(4, whole.firstStep)
+        assertEquals(0, loop.firstStep)
+        // 位置が全体再生のときと同じなので、再生中に切り替えても鳴っている拍を保てる。
+        assertEquals(whole.steps.filter { it.partIndex == 1 }, loop.steps)
+    }
+
+    @Test
+    fun largestAllowedSongFitsInProgram() {
+        val part = Part(repeats = Part.REPEATS_RANGE.last).withNumerator(Part.NUMERATOR_RANGE.last)
+        Program.compile(Performance(List(Part.MAX_COUNT) { part }))
+    }
+
+    @Test
+    fun changingNumeratorKeepsRemainingAccents() {
+        val part = Part().withNextAccent(2)
+        val (strong, normal) = Accent.STRONG to Accent.NORMAL
+        assertEquals(listOf(strong, normal, strong), part.withNumerator(3).accents)
+        assertEquals(listOf(strong, normal, strong, normal, normal), part.withNumerator(5).accents)
+    }
+}

@@ -35,8 +35,14 @@
 ## コマンド
 
 ```powershell
+.\gradlew assembleRelease         # 配布用APKを app/build/outputs/apk/release/ に作る
 .\gradlew installRelease          # 端末にインストール
 .\gradlew testDebugUnitTest       # モデルのテスト
 .\gradlew connectedDebugAndroidTest   # 出力波形のタイミング検証（端末が必要。保存データが別のデバッグ版を使う）
 adb logcat -s ecometronome        # バッファ量と音切れ回数の確認
 ```
+
+## 署名
+
+リリース版の署名鍵は `~/.android/ecometronome/` に置く（`release.jks` と `signing.properties`）。
+この鍵をなくすと、配布済みのアプリを上書き更新できなくなる。

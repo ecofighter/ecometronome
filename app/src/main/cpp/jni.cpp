@@ -53,37 +53,37 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void*) {
     gVm = vm;
     JNIEnv* env = nullptr;
     if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
-    jclass local = env->FindClass("dev/ecometronome/audio/NativeEngine");
+    jclass local = env->FindClass("net/ecofighter/ecometronome/audio/NativeEngine");
     if (local == nullptr) return JNI_ERR;
     gNativeEngine = static_cast<jclass>(env->NewGlobalRef(local));
     gOnStreamLost = env->GetStaticMethodID(gNativeEngine, "onStreamLost", "()V");
     return gOnStreamLost == nullptr ? JNI_ERR : JNI_VERSION_1_6;
 }
 
-JNIEXPORT void JNICALL Java_dev_ecometronome_audio_NativeEngine_load(
+JNIEXPORT void JNICALL Java_net_ecofighter_ecometronome_audio_NativeEngine_load(
     JNIEnv* env, jclass, jdoubleArray seconds, jintArray accents, jlongArray positions) {
     engine().load(makeProgram(env, seconds, accents, positions));
 }
 
-JNIEXPORT jboolean JNICALL Java_dev_ecometronome_audio_NativeEngine_start(
+JNIEXPORT jboolean JNICALL Java_net_ecofighter_ecometronome_audio_NativeEngine_start(
     JNIEnv*, jclass, jint firstStep) {
     return engine().start(firstStep);
 }
 
-JNIEXPORT jboolean JNICALL Java_dev_ecometronome_audio_NativeEngine_reopen(JNIEnv*, jclass) {
+JNIEXPORT jboolean JNICALL Java_net_ecofighter_ecometronome_audio_NativeEngine_reopen(JNIEnv*, jclass) {
     return engine().reopen();
 }
 
-JNIEXPORT void JNICALL Java_dev_ecometronome_audio_NativeEngine_stop(JNIEnv*, jclass) {
+JNIEXPORT void JNICALL Java_net_ecofighter_ecometronome_audio_NativeEngine_stop(JNIEnv*, jclass) {
     engine().stop();
 }
 
-JNIEXPORT jint JNICALL Java_dev_ecometronome_audio_NativeEngine_audibleStep(
+JNIEXPORT jint JNICALL Java_net_ecofighter_ecometronome_audio_NativeEngine_audibleStep(
     JNIEnv*, jclass, jlong nowNanos) {
     return engine().audibleStep(nowNanos);
 }
 
-JNIEXPORT jfloatArray JNICALL Java_dev_ecometronome_audio_NativeEngine_renderOffline(
+JNIEXPORT jfloatArray JNICALL Java_net_ecofighter_ecometronome_audio_NativeEngine_renderOffline(
     JNIEnv* env, jclass, jdoubleArray seconds, jintArray accents, jlongArray positions,
     jdoubleArray nextSeconds, jintArray nextAccents, jlongArray nextPositions, jint swapFrame, jint totalFrames, jint sampleRate, jint burst) {
     Sequencer sequencer;
