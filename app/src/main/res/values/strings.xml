@@ -13,7 +13,7 @@
     <string name="numerator">分子</string>
     <string name="denominator">分母</string>
     <string name="start_loop">%1$sをループ再生</string>
-    <string name="play_all">全体を連続再生</string>
+    <string name="loop_song">曲全体をループ</string>
     <string name="loop_part">パートをループ</string>
     <string name="start_from">%1$sからスタート</string>
     <string name="favorites_hint">タップで呼び出し、長押しで現在のテンポを登録</string>

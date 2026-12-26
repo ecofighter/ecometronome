@@ -89,7 +89,7 @@ fun SongScreen(
     Column(modifier.padding(horizontal = 24.dp, vertical = 16.dp), Arrangement.spacedBy(16.dp)) {
         BeatCells(parts[shown].accents, isAudible = { beat -> playingStep.value.isAt(shown, beat) })
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            listOf(false to R.string.play_all, true to R.string.loop_part).forEachIndexed { i, (value, label) ->
+            listOf(false to R.string.loop_song, true to R.string.loop_part).forEachIndexed { i, (value, label) ->
                 SegmentedButton(
                     selected = value == loopPart,
                     onClick = { onLoopPartChange(value, shown) },
