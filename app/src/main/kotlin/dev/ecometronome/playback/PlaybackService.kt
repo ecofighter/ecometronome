@@ -16,10 +16,11 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.IBinder
 import android.os.PowerManager
+import dev.ecometronome.App
 import dev.ecometronome.MainActivity
 import dev.ecometronome.R
 import dev.ecometronome.audio.Metronome
-import dev.ecometronome.model.Score
+import dev.ecometronome.model.Performance
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -84,14 +85,15 @@ class PlaybackService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         wakeLock.acquire()
-        Metronome.start()
+        // 画面が設定を読み込んでから開始するので、ここでnullになることはない。
+        Metronome.start(checkNotNull((application as App).settings.settings.value).performance)
 
         playback?.cancel()
         playback = scope.launch {
             launch {
-                Metronome.state.map { it.score }.distinctUntilChanged().collectLatest {
+                Metronome.state.map { it.program.performance }.distinctUntilChanged().collectLatest {
                     delay(METADATA_DEBOUNCE_MILLIS)
-                    showScore(it)
+                    showPerformance(it)
                 }
             }
             Metronome.state.first { !it.isPlaying }
@@ -116,13 +118,12 @@ class PlaybackService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun showScore(score: Score) {
-        val part = score.parts.first()
-        val bar = part.bars.first()
+    private fun showPerformance(performance: Performance) {
+        val parts = performance.parts.slice(performance.partIndices)
         session.setMetadata(
             MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, "${part.tempo.bpm} BPM")
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, "${bar.numerator}/${bar.denominator}")
+                .putString(MediaMetadata.METADATA_KEY_TITLE, parts.joinToString(" → ") { "${it.bpm}" } + " BPM")
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, parts.joinToString(" → ") { "${it.numerator}/${it.denominator}" })
                 .build(),
         )
     }
@@ -145,6 +146,7 @@ class PlaybackService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val METADATA_DEBOUNCE_MILLIS = 300L
 
+        /** いまの設定で、選択中のパートから再生する。再生中なら始め直す。 */
         fun start(context: Context) {
             context.startForegroundService(Intent(context, PlaybackService::class.java))
         }

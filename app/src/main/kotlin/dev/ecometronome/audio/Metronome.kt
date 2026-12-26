@@ -1,11 +1,8 @@
 package dev.ecometronome.audio
 
-import dev.ecometronome.model.Bar
-import dev.ecometronome.model.NoteValue
-import dev.ecometronome.model.Part
+import dev.ecometronome.data.Settings
+import dev.ecometronome.model.Performance
 import dev.ecometronome.model.Program
-import dev.ecometronome.model.Score
-import dev.ecometronome.model.Tempo
 import java.util.concurrent.Executors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,8 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class MetronomeState(
-    val score: Score,
-    val program: Program = Program.compile(score),
+    val program: Program,
     val isPlaying: Boolean = false,
     val hasFailed: Boolean = false,
 )
@@ -26,24 +22,23 @@ data class MetronomeState(
 object Metronome {
     private val control = Executors.newSingleThreadExecutor { Thread(it, "metronome-control") }
 
-    private val _state = MutableStateFlow(
-        MetronomeState(Score(listOf(Part(listOf(Bar.simple(4, 4)), Tempo(120, NoteValue(1, 4)))))),
-    )
+    private val _state = MutableStateFlow(MetronomeState(Program.compile(Settings().performance)))
     val state: StateFlow<MetronomeState> = _state.asStateFlow()
 
-    /** 再生中でも呼べる。 */
-    fun setScore(score: Score) {
-        val program = Program.compile(score)
-        _state.update { it.copy(score = score, program = program) }
-        control.execute { load(program) }
+    /** 再生中でも呼べる。鳴っている拍の位置は保たれる。 */
+    fun load(performance: Performance) {
+        val program = Program.compile(performance)
+        _state.update { it.copy(program = program) }
+        control.execute { send(program) }
     }
 
     /** 再生はフォアグラウンドサービスが前提なので、PlaybackServiceだけが呼ぶ。 */
-    internal fun start() {
-        _state.update { it.copy(isPlaying = true, hasFailed = false) }
+    internal fun start(performance: Performance) {
+        val program = Program.compile(performance)
+        _state.update { it.copy(program = program, isPlaying = true, hasFailed = false) }
         control.execute {
-            load(_state.value.program)
-            if (_state.value.isPlaying && !NativeEngine.start()) fail()
+            send(program)
+            if (_state.value.isPlaying && !NativeEngine.start(program.firstStep)) fail()
         }
     }
 
@@ -60,9 +55,10 @@ object Metronome {
         }
     }
 
-    private fun load(program: Program) = NativeEngine.load(
+    private fun send(program: Program) = NativeEngine.load(
         seconds = DoubleArray(program.steps.size) { program.steps[it].seconds },
         accents = IntArray(program.steps.size) { program.steps[it].accent.ordinal },
+        positions = LongArray(program.steps.size) { program.steps[it].position },
     )
 
     private fun fail() {

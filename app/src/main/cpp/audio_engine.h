@@ -19,8 +19,8 @@ public:
 
     void load(std::unique_ptr<Program> program) { sequencer_.load(std::move(program)); }
 
-    // 先頭から再生する。
-    bool start();
+    // firstStepから再生する。
+    bool start(int32_t firstStep);
     // 出力先が切り替わったあとに、演奏位置を保ったままストリームを開き直す。
     bool reopen();
     void stop();

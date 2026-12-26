@@ -32,9 +32,9 @@ void Sequencer::load(std::unique_ptr<Program> program) {
     delete pending_.exchange(program.release(), std::memory_order_acq_rel);
 }
 
-void Sequencer::rewind() {
-    playingStep_ = -1;
-    nextStep_ = 0;
+void Sequencer::rewind(int32_t firstStep) {
+    started_ = false;
+    nextStep_ = firstStep;
     untilNext_ = 0.0;
     voice_ = nullptr;
 }
@@ -52,15 +52,7 @@ void Sequencer::adoptPending() {
     if (next == nullptr) return;
 
     if (current_ != nullptr) {
-        if (playingStep_ >= 0) {
-            if (next->steps.size() == current_->steps.size()) {
-                // 構造が同じなら拍内の位相を保ち、テンポ変更をその場で反映する。
-                untilNext_ *= next->steps[playingStep_].seconds / current_->steps[playingStep_].seconds;
-            } else {
-                // 構造が変わったら、いまの拍を鳴らし終えてから先頭に入る。
-                nextStep_ = 0;
-            }
-        }
+        if (started_) relocate(*next);
         Program* head = retired_.load(std::memory_order_relaxed);
         do {
             current_->nextRetired = head;
@@ -68,6 +60,21 @@ void Sequencer::adoptPending() {
             head, current_, std::memory_order_release, std::memory_order_relaxed));
     }
     current_ = next;
+    nextStep_ %= static_cast<int32_t>(current_->steps.size());
+}
+
+void Sequencer::relocate(const Program& next) {
+    const auto found = std::lower_bound(
+        next.steps.begin(), next.steps.end(), playingPosition_,
+        [](const Step& step, int64_t position) { return step.position < position; });
+    nextStep_ = static_cast<int32_t>(found - next.steps.begin());
+    // いまの拍が消えていたら、鳴らし終えてからその次の位置に進む。
+    if (found != next.steps.end() && found->position == playingPosition_) {
+        // 同じ拍が残っていれば、拍内の位相を保って長さの変更をその場で反映する。
+        untilNext_ *= found->seconds / playingSeconds_;
+        playingSeconds_ = found->seconds;
+        ++nextStep_;
+    }
 }
 
 bool Sequencer::nextTick(int32_t frames, Tick& tick) {
@@ -83,7 +90,9 @@ void Sequencer::trigger(int32_t step) {
         voice_ = &clicks_[static_cast<size_t>(s.accent)];
         voicePosition_ = 0;
     }
-    playingStep_ = step;
+    started_ = true;
+    playingPosition_ = s.position;
+    playingSeconds_ = s.seconds;
     nextStep_ = (step + 1) % static_cast<int32_t>(current_->steps.size());
     untilNext_ += s.seconds * sampleRate_;
 }

@@ -4,49 +4,47 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ProgramTest {
-    private val quarter = NoteValue(1, 4)
-    private val normal = Accent.NORMAL
+    private val song = listOf(
+        Part(bpm = 60, repeats = 2).withNumerator(2),
+        Part(bpm = 120, denominator = 7).withNumerator(3),
+    )
 
-    private fun secondsOf(vararg parts: Part) =
-        Program.compile(Score(parts.toList())).steps.map { it.seconds }
-
-    private fun assertSeconds(expected: List<Double>, actual: List<Double>) {
-        assertEquals(expected.size, actual.size)
-        expected.zip(actual).forEach { (e, a) -> assertEquals(e, a, 1e-12) }
+    @Test
+    fun partsPlayInOrderWithTheirOwnMeterAndTempo() {
+        val steps = Program.compile(Performance(song)).steps
+        assertEquals(listOf(1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5), steps.map { it.seconds })
+        assertEquals(listOf(0, 0, 0, 0, 1, 1, 1), steps.map { it.partIndex })
+        assertEquals(listOf(0, 0, 1, 1, 0, 0, 0), steps.map { it.repeatIndex })
+        assertEquals(listOf(0, 1, 0, 1, 0, 1, 2), steps.map { it.beatIndex })
     }
 
     @Test
-    fun simpleMeterHasAccentOnFirstBeat() {
-        val steps = Program.compile(Score(listOf(Part(listOf(Bar.simple(3, 4)), Tempo(120, quarter))))).steps
-        assertEquals(listOf(Accent.STRONG, normal, normal), steps.map { it.accent })
-        assertSeconds(listOf(0.5, 0.5, 0.5), steps.map { it.seconds })
+    fun positionsStrictlyIncrease() {
+        val positions = Program.compile(Performance(song)).steps.map { it.position }
+        assertEquals(positions.distinct().sorted(), positions)
     }
 
     @Test
-    fun irregularMeterKeepsGroupLengths() {
-        val sevenEight = Bar(listOf(Beat(Accent.STRONG, 2), Beat(normal, 2), Beat(normal, 3)), 8)
-        assertEquals(7, sevenEight.numerator)
-        assertSeconds(listOf(0.5, 0.5, 0.75), secondsOf(Part(listOf(sevenEight), Tempo(120, quarter))))
+    fun loopingPartPlaysOnlyThatPartAtItsOriginalPosition() {
+        val whole = Program.compile(Performance(song, startPart = 1))
+        val loop = Program.compile(Performance(song, startPart = 1, loopPart = true))
+        assertEquals(4, whole.firstStep)
+        assertEquals(0, loop.firstStep)
+        // 位置が全体再生のときと同じなので、再生中に切り替えても鳴っている拍を保てる。
+        assertEquals(whole.steps.filter { it.partIndex == 1 }, loop.steps)
     }
 
     @Test
-    fun compoundMeterUsesDottedReference() {
-        val sixEight = Bar(listOf(Beat(Accent.STRONG, 3), Beat(normal, 3)), 8)
-        assertSeconds(listOf(1.0, 1.0), secondsOf(Part(listOf(sixEight), Tempo(60, NoteValue(3, 8)))))
+    fun largestAllowedSongFitsInProgram() {
+        val part = Part(repeats = Part.REPEATS_RANGE.last).withNumerator(Part.NUMERATOR_RANGE.last)
+        Program.compile(Performance(List(Part.MAX_COUNT) { part }))
     }
 
     @Test
-    fun partsChangeMeterAndTempo() {
-        val program = Program.compile(
-            Score(
-                listOf(
-                    Part(listOf(Bar.simple(2, 4)), Tempo(60, quarter), repeats = 2),
-                    Part(listOf(Bar.simple(1, 4), Bar.simple(2, 4)), Tempo(120, quarter)),
-                ),
-            ),
-        )
-        assertSeconds(listOf(1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.5), program.steps.map { it.seconds })
-        assertEquals(listOf(0, 0, 0, 0, 1, 1, 1), program.steps.map { it.partIndex })
-        assertEquals(listOf(0, 0, 0, 0, 0, 1, 1), program.steps.map { it.barIndex })
+    fun changingNumeratorKeepsRemainingAccents() {
+        val part = Part().withNextAccent(2)
+        val (strong, normal) = Accent.STRONG to Accent.NORMAL
+        assertEquals(listOf(strong, normal, strong), part.withNumerator(3).accents)
+        assertEquals(listOf(strong, normal, strong, normal, normal), part.withNumerator(5).accents)
     }
 }

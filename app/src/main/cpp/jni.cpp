@@ -28,16 +28,19 @@ AudioEngine& engine() {
     return *instance;
 }
 
-std::unique_ptr<Program> makeProgram(JNIEnv* env, jdoubleArray seconds, jintArray accents) {
+std::unique_ptr<Program> makeProgram(
+    JNIEnv* env, jdoubleArray seconds, jintArray accents, jlongArray positions) {
     const jsize count = env->GetArrayLength(seconds);
     std::vector<jdouble> s(count);
     std::vector<jint> a(count);
+    std::vector<jlong> p(count);
     env->GetDoubleArrayRegion(seconds, 0, count, s.data());
     env->GetIntArrayRegion(accents, 0, count, a.data());
+    env->GetLongArrayRegion(positions, 0, count, p.data());
     auto program = std::make_unique<Program>();
     program->steps.reserve(count);
     for (jsize i = 0; i < count; ++i) {
-        program->steps.push_back({s[i], static_cast<Accent>(a[i])});
+        program->steps.push_back({s[i], static_cast<Accent>(a[i]), p[i]});
     }
     return program;
 }
@@ -58,12 +61,13 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void*) {
 }
 
 JNIEXPORT void JNICALL Java_dev_ecometronome_audio_NativeEngine_load(
-    JNIEnv* env, jclass, jdoubleArray seconds, jintArray accents) {
-    engine().load(makeProgram(env, seconds, accents));
+    JNIEnv* env, jclass, jdoubleArray seconds, jintArray accents, jlongArray positions) {
+    engine().load(makeProgram(env, seconds, accents, positions));
 }
 
-JNIEXPORT jboolean JNICALL Java_dev_ecometronome_audio_NativeEngine_start(JNIEnv*, jclass) {
-    return engine().start();
+JNIEXPORT jboolean JNICALL Java_dev_ecometronome_audio_NativeEngine_start(
+    JNIEnv*, jclass, jint firstStep) {
+    return engine().start(firstStep);
 }
 
 JNIEXPORT jboolean JNICALL Java_dev_ecometronome_audio_NativeEngine_reopen(JNIEnv*, jclass) {
@@ -80,11 +84,11 @@ JNIEXPORT jint JNICALL Java_dev_ecometronome_audio_NativeEngine_audibleStep(
 }
 
 JNIEXPORT jfloatArray JNICALL Java_dev_ecometronome_audio_NativeEngine_renderOffline(
-    JNIEnv* env, jclass, jdoubleArray seconds, jintArray accents, jdoubleArray nextSeconds,
-    jintArray nextAccents, jint swapFrame, jint totalFrames, jint sampleRate, jint burst) {
+    JNIEnv* env, jclass, jdoubleArray seconds, jintArray accents, jlongArray positions,
+    jdoubleArray nextSeconds, jintArray nextAccents, jlongArray nextPositions, jint swapFrame, jint totalFrames, jint sampleRate, jint burst) {
     Sequencer sequencer;
     sequencer.setSampleRate(sampleRate);
-    sequencer.load(makeProgram(env, seconds, accents));
+    sequencer.load(makeProgram(env, seconds, accents, positions));
     std::vector<float> out(totalFrames);
     const auto renderUntil = [&](jint from, jint to) {
         for (jint p = from; p < to; p += burst) {
@@ -93,7 +97,9 @@ JNIEXPORT jfloatArray JNICALL Java_dev_ecometronome_audio_NativeEngine_renderOff
     };
     const jint swap = nextSeconds == nullptr ? totalFrames : swapFrame;
     renderUntil(0, swap);
-    if (nextSeconds != nullptr) sequencer.load(makeProgram(env, nextSeconds, nextAccents));
+    if (nextSeconds != nullptr) {
+        sequencer.load(makeProgram(env, nextSeconds, nextAccents, nextPositions));
+    }
     renderUntil(swap, totalFrames);
     jfloatArray result = env->NewFloatArray(totalFrames);
     env->SetFloatArrayRegion(result, 0, totalFrames, out.data());

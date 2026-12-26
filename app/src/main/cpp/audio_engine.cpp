@@ -38,9 +38,9 @@ int64_t presentationNanos(AAudioStream* stream) {
 
 }  // namespace
 
-bool AudioEngine::start() {
+bool AudioEngine::start(int32_t firstStep) {
     closeStream();
-    sequencer_.rewind();
+    sequencer_.rewind(firstStep);
     tickCount_.store(0, std::memory_order_release);
     return openStream();
 }

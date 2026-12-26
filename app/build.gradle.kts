@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -40,6 +41,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // テストの実行で、普段使っているリリース版と保存データを消さないように分ける。
+            applicationIdSuffix = ".debug"
+        }
         release {
             // 配布先は自分の端末だけなので、デバッグ鍵で署名してそのままインストールできるようにする。
             signingConfig = signingConfigs.getByName("debug")
@@ -51,6 +56,9 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.datastore)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

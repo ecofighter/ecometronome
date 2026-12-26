@@ -16,13 +16,15 @@ class SequencerTest {
     private fun render(
         seconds: List<Double>,
         accents: List<Int> = seconds.map { 1 },
+        positions: List<Long> = seconds.indices.map { it.toLong() },
         next: List<Double>? = null,
+        nextPositions: List<Long>? = next?.indices?.map { it.toLong() },
         swapFrame: Int = 0,
         totalFrames: Int,
         burst: Int,
     ): FloatArray = NativeEngine.renderOffline(
-        seconds.toDoubleArray(), accents.toIntArray(),
-        next?.toDoubleArray(), next?.let { IntArray(it.size) { 1 } },
+        seconds.toDoubleArray(), accents.toIntArray(), positions.toLongArray(),
+        next?.toDoubleArray(), next?.let { IntArray(it.size) { 1 } }, nextPositions?.toLongArray(),
         swapFrame, totalFrames, rate, burst,
     )
 
@@ -74,11 +76,23 @@ class SequencerTest {
     }
 
     @Test
-    fun meterChangeFinishesCurrentBeat() {
+    fun addingBeatContinuesFromCurrentBeat() {
+        // 2拍目の途中で3拍目を足すと、先頭に戻らず3拍目に進む。
         val pcm = render(
-            listOf(0.5, 0.5), next = listOf(0.25, 0.5, 0.5), swapFrame = rate / 4, totalFrames = rate * 3 / 2, burst = 96,
+            listOf(0.5, 0.5), next = listOf(0.5, 0.5, 0.25), swapFrame = rate * 3 / 4, totalFrames = rate * 3 / 2, burst = 96,
         )
-        assertEquals(listOf(0, 24_000, 36_000, 60_000), onsets(pcm))
+        assertEquals(listOf(0, 24_000, 48_000, 60_000), onsets(pcm))
+    }
+
+    @Test
+    fun removingCurrentBeatFinishesItAndGoesToNextPosition() {
+        // 位置10の拍が鳴っている間に消えても、その長さは保ち、次の位置20へ進む。
+        val pcm = render(
+            listOf(0.5, 0.5, 0.25), positions = listOf(0, 10, 20),
+            next = listOf(0.5, 0.25), nextPositions = listOf(0, 20),
+            swapFrame = rate * 3 / 4, totalFrames = rate * 7 / 4 - 1, burst = 96,
+        )
+        assertEquals(listOf(0, 24_000, 48_000, 60_000), onsets(pcm))
     }
 
     private companion object {

@@ -12,6 +12,9 @@ enum class Accent : int32_t { Mute = 0, Normal = 1, Strong = 2 };
 struct Step {
     double seconds;
     Accent accent;
+    // 楽譜上の位置。再生中に楽譜が差し替わったとき、同じ場所を探すために使う。
+    // Program内で狭義単調増加であること。
+    int64_t position;
 };
 
 // 拍子・テンポ・パート構成をすべて展開し終えた、ループ再生されるステップ列。
@@ -35,7 +38,7 @@ public:
     void load(std::unique_ptr<Program> program);
 
     // 制御スレッド用。render() が動いていないときだけ呼べる。
-    void rewind();
+    void rewind(int32_t firstStep);
     void setSampleRate(int32_t sampleRate);
 
     // オーディオスレッド用。ロック、メモリ確保、システムコールを行わない。
@@ -58,6 +61,7 @@ public:
 
 private:
     void adoptPending();
+    void relocate(const Program& next);
     bool nextTick(int32_t frames, Tick& tick);
     void trigger(int32_t step);
     void mixVoice(float* out, int32_t frames, int32_t channels);
@@ -70,7 +74,10 @@ private:
     // 以下はrender()の実行中はオーディオスレッドだけが触る。
     Program* current_ = nullptr;
     int32_t sampleRate_ = 48000;
-    int32_t playingStep_ = -1;  // 最後に鳴らしたステップ。-1は未発音
+    // 最後に鳴らした拍。番号ではなく楽譜上の位置で覚え、差し替えが続いても見失わないようにする。
+    bool started_ = false;
+    int64_t playingPosition_ = 0;
+    double playingSeconds_ = 0.0;
     int32_t nextStep_ = 0;
     // 次の発音までのフレーム数。端数を保持し続けるので丸め誤差が蓄積しない。
     double untilNext_ = 0.0;

@@ -6,8 +6,8 @@ internal object NativeEngine {
         System.loadLibrary("ecometronome")
     }
 
-    @JvmStatic external fun load(seconds: DoubleArray, accents: IntArray)
-    @JvmStatic external fun start(): Boolean
+    @JvmStatic external fun load(seconds: DoubleArray, accents: IntArray, positions: LongArray)
+    @JvmStatic external fun start(firstStep: Int): Boolean
     @JvmStatic external fun reopen(): Boolean
     @JvmStatic external fun stop()
 
@@ -21,8 +21,10 @@ internal object NativeEngine {
     @JvmStatic external fun renderOffline(
         seconds: DoubleArray,
         accents: IntArray,
+        positions: LongArray,
         nextSeconds: DoubleArray?,
         nextAccents: IntArray?,
+        nextPositions: LongArray?,
         swapFrame: Int,
         totalFrames: Int,
         sampleRate: Int,
