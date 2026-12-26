@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ecometronome</string>
+    <string name="notification_channel">再生中</string>
+    <string name="playing">再生中</string>
+    <string name="start">スタート</string>
+    <string name="stop">ストップ</string>
+    <string name="tempo">テンポ</string>
+    <string name="meter">拍子</string>
+    <string name="accents">アクセント</string>
+    <string name="accents_hint">拍をタップして 通常 → アクセント → 無音 を切り替え</string>
+    <string name="tempo_reference">BPM（%1$d分音符）</string>
+    <string name="playback_failed">オーディオを開始できませんでした</string>
+</resources>
