@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -115,12 +116,13 @@ fun BeatCells(accents: List<Accent>, isAudible: (beat: Int) -> Boolean, onClick:
                                 val corner = CornerRadius(8.dp.toPx())
                                 if (accent == Accent.MUTE) {
                                     val stroke = 2.dp.toPx()
+                                    val dash = floatArrayOf(6.dp.toPx(), 4.dp.toPx())
                                     drawRoundRect(
                                         color,
                                         topLeft = Offset(stroke / 2, stroke / 2),
                                         size = Size(size.width - stroke, size.height - stroke),
                                         cornerRadius = corner,
-                                        style = Stroke(stroke),
+                                        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(dash)),
                                     )
                                 } else {
                                     val height = if (accent == Accent.STRONG) size.height else size.height / 2
