@@ -1,5 +1,6 @@
 package net.ecofighter.ecometronome.model
 
+import net.ecofighter.ecometronome.ui.partLabel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -39,6 +40,9 @@ class ProgramTest {
         val part = Part(repeats = Part.REPEATS_RANGE.last).withBeats(Part.BEATS_RANGE.last)
         Program.compile(Performance(List(Part.MAX_COUNT) { part }))
     }
+
+    @Test
+    fun lastAllowedPartIsNamedZ() = assertEquals("Z", partLabel(Part.MAX_COUNT - 1))
 
     @Test
     fun changingBeatsKeepsRemainingAccents() {

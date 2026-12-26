@@ -2,6 +2,9 @@ package net.ecofighter.ecometronome
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import net.ecofighter.ecometronome.audio.NativeEngine
+import net.ecofighter.ecometronome.model.Part
+import net.ecofighter.ecometronome.model.Performance
+import net.ecofighter.ecometronome.model.Program
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
@@ -93,6 +96,22 @@ class SequencerTest {
             swapFrame = rate * 3 / 4, totalFrames = rate * 7 / 4 - 1, burst = 96,
         )
         assertEquals(listOf(0, 24_000, 48_000, 60_000), onsets(pcm))
+    }
+
+    @Test
+    fun largestAllowedSongPlaysToEndAndLoops() {
+        val part = Part(repeats = Part.REPEATS_RANGE.last).withBeats(Part.BEATS_RANGE.last)
+        val steps = Program.compile(Performance(List(Part.MAX_COUNT) { part })).steps
+        // 実際の速さでは2時間を超えるので1拍を1msに縮め、先頭と終わり近くだけを鳴らす。
+        val nearEnd = steps.size - 100
+        val stepFrames = rate / 1000
+        val pcm = render(
+            steps.map { 0.001 },
+            accents = steps.indices.map { if (it == 0 || it == nearEnd) 1 else 0 },
+            positions = steps.map { it.position },
+            totalFrames = (steps.size + 100) * stepFrames, burst = 96,
+        )
+        assertEquals(listOf(0, nearEnd * stepFrames, steps.size * stepFrames), onsets(pcm))
     }
 
     private companion object {

@@ -44,8 +44,8 @@ data class Part(
         val BPM_RANGE = 30..300
         val REPEATS_RANGE = 1..99
 
-        /** 1曲に並べられる数。 */
-        const val MAX_COUNT = 10
+        /** 1曲に並べられる数。AからZまでの名前が付く。 */
+        const val MAX_COUNT = 26
     }
 }
 
