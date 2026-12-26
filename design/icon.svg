@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <!-- アイコンの原本。座標は res/drawable/ic_launcher_*.xml（108x108）と同じ。 -->
+  <defs>
+    <linearGradient id="background" gradientUnits="userSpaceOnUse" x1="22" y1="18" x2="86" y2="90">
+      <stop offset="0" stop-color="#4CC2FF"/>
+      <stop offset="0.55" stop-color="#2B7CF0"/>
+      <stop offset="1" stop-color="#3A3FC9"/>
+    </linearGradient>
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="44" y1="29" x2="62" y2="78">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="54" y1="66" x2="54" y2="78">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D3E4FF"/>
+    </linearGradient>
+    <linearGradient id="weight" gradientUnits="userSpaceOnUse" x1="61" y1="42" x2="70" y2="54">
+      <stop offset="0" stop-color="#FFD75E"/>
+      <stop offset="1" stop-color="#FF9F2E"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="20" fill="url(#background)"/>
+  <path d="M49.5,29 H58.5 Q62.6,29 63.5,33 L73.6,72.5 Q75,78 69.5,78 H38.5 Q33,78 34.4,72.5 L44.5,33 Q45.4,29 49.5,29 Z" fill="url(#body)"/>
+  <path d="M54,66 L75,33" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M36.06,66 H71.94 L73.6,72.5 Q75,78 69.5,78 H38.5 Q33,78 34.4,72.5 Z" fill="url(#base)"/>
+  <path d="M59,47.9 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 Z" fill="url(#weight)"/>
+</svg>
